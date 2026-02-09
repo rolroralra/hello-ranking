@@ -1,0 +1,230 @@
+### 카카오페이증권 실시간 순위 서비스 API 테스트
+### Base URL
+@baseUrl = http://localhost:8080/api/v1
+
+###############################################################################
+# 1. 태그별 순위 조회 API
+###############################################################################
+
+### 1-1. 인기 순위 조회 (1페이지, 20개)
+GET {{baseUrl}}/rankings/popular?page=0&size=20
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 1-2. 인기 순위 조회 (1페이지, 5개)
+GET {{baseUrl}}/rankings/popular?page=0&size=5
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 1-3. 인기 순위 조회 (2페이지, 5개)
+GET {{baseUrl}}/rankings/popular?page=1&size=5
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 1-4. 상승 순위 조회 (1페이지, 10개)
+GET {{baseUrl}}/rankings/rising?page=0&size=10
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 1-5. 하락 순위 조회 (1페이지, 10개)
+GET {{baseUrl}}/rankings/falling?page=0&size=10
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 1-6. 거래량 순위 조회 (1페이지, 10개)
+GET {{baseUrl}}/rankings/volume?page=0&size=10
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 1-7. 잘못된 태그 (에러 테스트)
+GET {{baseUrl}}/rankings/invalid?page=0&size=10
+Accept: application/json
+
+> {%
+    client.test("400 Bad Request", function() {
+        client.assert(response.status === 400);
+    });
+%}
+
+###############################################################################
+# 2. 종목 상세 조회 API
+###############################################################################
+
+### 2-1. 삼성전자 조회 (조회수 증가)
+GET {{baseUrl}}/stocks/5930
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 2-2. LG에너지솔루션 조회
+GET {{baseUrl}}/stocks/373220
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 2-3. SK하이닉스 조회
+GET {{baseUrl}}/stocks/660
+Accept: application/json
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 2-4. 존재하지 않는 종목 (에러 테스트)
+GET {{baseUrl}}/stocks/INVALID
+Accept: application/json
+
+> {%
+    client.test("404 Not Found", function() {
+        client.assert(response.status === 404);
+    });
+%}
+
+###############################################################################
+# 3. 테스트용 랜덤 데이터 변경 API
+###############################################################################
+
+### 3-1. 전체 데이터 10개 종목 랜덤 변경
+POST {{baseUrl}}/test/randomize
+Content-Type: application/json
+
+{
+  "targetTag": "all",
+  "count": 10
+}
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 3-2. 인기 순위 5개 종목 랜덤 변경
+POST {{baseUrl}}/test/randomize
+Content-Type: application/json
+
+{
+  "targetTag": "popular",
+  "count": 5
+}
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 3-3. 상승 순위 10개 종목 랜덤 변경
+POST {{baseUrl}}/test/randomize
+Content-Type: application/json
+
+{
+  "targetTag": "rising",
+  "count": 10
+}
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 3-4. 하락 순위 10개 종목 랜덤 변경
+POST {{baseUrl}}/test/randomize
+Content-Type: application/json
+
+{
+  "targetTag": "falling",
+  "count": 10
+}
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 3-5. 거래량 순위 10개 종목 랜덤 변경
+POST {{baseUrl}}/test/randomize
+Content-Type: application/json
+
+{
+  "targetTag": "volume",
+  "count": 10
+}
+
+> {%
+    client.test("200 OK", function() {
+        client.assert(response.status === 200);
+    });
+%}
+
+### 3-6. 잘못된 targetTag (에러 테스트)
+POST {{baseUrl}}/test/randomize
+Content-Type: application/json
+
+{
+  "targetTag": "invalid",
+  "count": 10
+}
+
+> {%
+    client.test("400 Bad Request", function() {
+        client.assert(response.status === 400);
+    });
+%}
+
+### 3-7. count가 0 (에러 테스트)
+POST {{baseUrl}}/test/randomize
+Content-Type: application/json
+
+{
+  "targetTag": "all",
+  "count": 0
+}
+
+> {%
+    client.test("400 Bad Request", function() {
+        client.assert(response.status === 400);
+    });
+%}
